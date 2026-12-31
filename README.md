@@ -6,6 +6,8 @@
 
 一家公司，两个组，只剩一张显卡。陆小急说今晚要上线，海有算说只跑亿轮。你把卡给谁？
 
+**想改写[实机短片](https://github.com/violet4310/last-gpu-duel/releases/download/v1.0.1/last-gpu.mp4)里的结局？** 点首页「约战码」里的「挑战翻盘鹅」，直接接管海军。也可以输入 884479，选自己的阵营重玩这一题。两个入口都支持离线游玩。
+
 | 选一只鹅 | 工单遇上论文 | 晒一张战报 |
 | :---: | :---: | :---: |
 | ![选阵营](gallery/home.jpg) | ![对战](gallery/battle.jpg) | ![结算](gallery/result.jpg) |

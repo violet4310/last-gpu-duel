@@ -5,6 +5,24 @@ const {pack,unpack,getShare}=require('../src/challenge')
 const {Game}=require('../src/game')
 const {award}=require('../src/memes')
 
+test('featured six-digit challenge works offline and returns to the regular daily menu',()=>{
+  const a=new Game({})
+  a.handle('code')
+  for (const digit of '884479')a.handle('num'+digit)
+  a.handle('join')
+  assert.equal(a.pending.seed,884479)
+  a.handle('demo');a.handle('ghost')
+  assert.equal(a.m.side,1)
+  assert.equal(a.m.ghost.length,10)
+  a.live=true
+  for(let i=0;i<16;i++)a.update()
+  assert.equal(a.m.p[0].shots,1)
+  a.handle('home')
+  assert.equal(a.pending,null)
+  a.handle('daily')
+  assert.equal(a.pending.mode,'daily')
+})
+
 test('card, wind and ballistic preview stay finite and agree with integration',()=>{
   for(const seed of [100001,349931,512834,999999]){
     for(const s of [0,1]) {

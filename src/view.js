@@ -126,11 +126,12 @@ class View extends Arena {
   }
   select() {
     const a=this.a,p=a.pending, ghost=p.mode==='ghost',daily=p.mode==='daily'
+    const special=p.seed===require('../examples/comeback.json').seed
     this.pane(modes[p.mode],145,478,2)
     if(ghost){
       const s=1-p.side
       this.crew(s,0,210,323,s?157:135)
-      this.text('朋友用'+TEAM[s]+'给你下了战书',210,355,22,INK,325)
+      this.text(p.featured?'你能拦下陆军翻盘的那一炮吗？':'朋友用'+TEAM[s]+'给你下了战书',210,355,22,INK,325)
       this.text('对手会按原来的时机和落点开炮',210,388,15,'#40516a',313)
       this.text('你可以拦截，改写这局的胜负',210,413,15,'#40516a',313)
       this.button('ghost',210,476,302,60,'用'+TEAM[p.side]+'迎战',p.side,{icon:'play',size:23})
@@ -139,9 +140,11 @@ class View extends Arena {
       this.gpu(210,248,101,a.clock)
       this.text('战局码   '+p.seed,210,319,24,INK)
       this.text(daily?'每天一题，和朋友比谁先抢到 5 分':'风向、障碍与开局相同，重打同一题',210,355,16,INK,329)
-      this.text(daily?(a.data.daily===p.seed?'今日最快   '+fmt(a.data.dailyTicks):'北京时间每日 0 点换题'):'战局码不含个人的操作记录',210,390,14,'#3b5e78')
-      this.button('land',128,471,148,65,'加入陆军',0,{size:21})
-      this.button('sea',292,471,148,65,'加入海军',1,{size:21})
+      if(special&&!daily)this.button('demo',210,407,307,46,'挑战视频里的翻盘鹅',2,{icon:'play',size:18})
+      else this.text(daily?(a.data.daily===p.seed?'今日最快   '+fmt(a.data.dailyTicks):'北京时间每日 0 点换题'):'战局码不含个人的操作记录',210,390,14,'#3b5e78')
+      const y=special&&!daily?491:471
+      this.button('land',128,y,148,65,'加入陆军',0,{size:21})
+      this.button('sea',292,y,148,65,'加入海军',1,{size:21})
     }
     this.button('home',210,574,192,43,'返回首页',3,{size:17})
   }
@@ -159,7 +162,8 @@ class View extends Arena {
       const str=j===9?'退格':j===10?'0':j===11?'进入':String(j+1)
       this.button(v,108+j%3*102,301+Math.floor(j/3)*67,90,51,str,j===11?2:j===9?1:3,{size:21})
     }
-    this.button('home',210,601,195,44,'返回首页',3,{size:17})
+    this.button('demo',140,599,157,47,'挑战翻盘鹅',2,{size:17,icon:'play'})
+    this.button('home',296,599,128,47,'返回首页',3,{size:17})
   }
   help() {
     const a=this.a

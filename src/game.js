@@ -2,6 +2,7 @@
 const {Match,HZ,daySeed,random,aim,clamp,MAX,LIMIT} = require('./sim')
 const {pick,SKILL,award,TEAM} = require('./memes')
 const {unpack,getShare} = require('./challenge')
+const comeback=require('../examples/comeback.json')
 const modes={solo:'抢卡大战',duo:'双人同屏',daily:'今日一战',code:'约战局',ghost:'影子挑战'}
 const defaults = { sound:true,skin:0,hard:false,wins:[0,0],plays:0,best:[0,0],daily:0,dailyTicks:0,chain:0,medals:[] }
 const profile = raw => {
@@ -106,6 +107,10 @@ class Game {
       case 'duo': this.choose(0,{mode:'duo'});break
       case 'daily': this.pending={seed:daySeed(this.now()),mode:'daily'};this.go('select');break
       case 'ghost': if(this.pending?.mode==='ghost') this.choose(this.pending.side,this.pending);break
+      case 'demo':
+        this.pending={seed:comeback.seed,side:1,mode:'ghost',ghost:comeback.commands,featured:true}
+        this.go('select')
+        break
       case 'incoming': if(this.pending) this.go('select');break
       case 'code': this.entry='';this.go('code');break
       case 'erase': this.entry=this.entry.slice(0,-1);break
@@ -145,7 +150,7 @@ class Game {
         if(['code','daily','ghost'].includes(m.mode)) this.choose(this.opts.side,this.opts)
         else this.choose(m.side,{mode:m.mode})
         break
-      case 'home': if(this.pending?.mode==='daily')this.pending=null;this.go('home');break
+      case 'home': this.pending=null;this.go('home');break
       case 'share': this.host.post?.(this.share(),msg=>this.say(msg));break
       case 'save': this.host.poster?.(this,msg=>this.say(msg));break
       case 'replay':

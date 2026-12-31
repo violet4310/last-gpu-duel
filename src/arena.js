@@ -270,8 +270,11 @@ class Arena extends Ink {
     this.end()
     for(let s=0;s<2;s++){
       const l=a.bubbles[s]
-      if(l && !(m.block && Math.abs(m.block.x-(s?338:82))<95 && m.block.y<407))
-        this.speech(l.text,s?338:82,s?411:390,s,14,s?.047:-.047,false,Math.min(1,(t-l.birth+4)/8))
+      const x=s?338:82, y=s?411:390
+      const underMeeting=m.block&&Math.abs(m.block.x-x)<112&&Math.abs(m.block.y-y)<44
+      const underImpact=a.popup&&Math.abs(a.popup.x-x)<176&&Math.abs(a.popup.y-(t-a.popup.birth)*.57-y)<47
+      if(l && !underMeeting && !underImpact)
+        this.speech(l.text,x,y,s,14,s?.047:-.047,false,Math.min(1,(t-l.birth+4)/8))
     }
     if(a.popup) {
       const f=a.popup, age=t-f.birth, color=f.team===-1?'#ffdf48':COLORS[f.team].hi
