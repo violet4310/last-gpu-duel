@@ -69,7 +69,7 @@ for(const system of ['wechat','douyin'])test(system+' bundled entry, touches and
   const tap=(x,y)=>{fire('start',x,y);fire('end',x,y)}
   const frames=(n,start=1)=>{for(let j=0;j<n;j++){const cb=queue.shift();assert.equal(typeof cb,'function');cb((j+start)*17)}}
   if(dy){
-    tap(210,705);tap(210,480)
+    tap(177,705);tap(210,480)
     assert.equal(mode,'sidebar')
     listeners.hide()
     listeners.show({launch_from:'homepage',location:'sidebar_card'})

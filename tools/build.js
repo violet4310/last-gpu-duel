@@ -1,6 +1,7 @@
 'use strict'
 const fs=require('node:fs')
 const path=require('node:path')
+const {createHash}=require('node:crypto')
 const esbuild=require('esbuild')
 const {zipSync}=require('fflate')
 const {createCanvas}=require('@napi-rs/canvas')
@@ -8,6 +9,7 @@ const {assets,save,font}=require('./art')
 const {View}=require('../src/view')
 const {MEDIA,SFX}=require('../src/media')
 const {writeSounds}=require('./sfx')
+const {makeStickers}=require('./stickers')
 const {INK,CREAM,WHITE}=require('../src/ink')
 const root=path.resolve(__dirname,'..')
 process.chdir(root)
@@ -26,13 +28,16 @@ const target=(entry,out,define={})=>esbuild.buildSync({
   charset:'utf8',format:'iife',legalComments:'none',define
 })
 function artForWeb(art) {
-  const icon=createCanvas(256,256),ig=icon.getContext('2d')
+  for(const size of [192,256,512]){
+  const icon=createCanvas(size,size),ig=icon.getContext('2d')
+  ig.scale(size/256,size/256)
   const iv=new View(ig,art,font)
   ig.lineJoin='round';ig.lineCap='round'
   iv.rect(0,0,256,256,'#118cda',null,55)
   iv.face(0,true,124,129,237,-.055)
   iv.gpu(178,198,128,0,false)
-  save('docs/media/icon.png',icon)
+  save('docs/media/icon'+(size===256?'':'-'+size)+'.png',icon)
+  }
   const banner=createCanvas(1200,630),bg=banner.getContext('2d'),v=new View(bg,art,font)
   bg.lineJoin='round';bg.lineCap='round'
   v.image('sea',0,-312,1200,1315)
@@ -63,6 +68,7 @@ async function build() {
   mkdir('dist')
   const art=await assets()
   artForWeb(art)
+  makeStickers(art)
   for(const name of media)fs.copyFileSync('assets/'+name,'docs/media/'+name)
   const html=fs.readFileSync('src/index.html','utf8')
   write('docs/index.html',html)
@@ -78,11 +84,20 @@ async function build() {
     embedded[name]='data:'+type+';base64,'+fs.readFileSync('docs/media/'+name).toString('base64')
   }
   const js=fs.readFileSync('docs/game.js','utf8').replace(/<\/script/gi,'<\\/script')
-  const standalone=html.replace(/media\/(sea.jpg|icon.png|reactions.png)/g,(_,name)=>embedded[name])
+  const standalone=html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^\n]*\n/g,'')
+    .replace(/media\/(sea.jpg|icon.png|reactions.png)/g,(_,name)=>embedded[name])
     .replace('<script src="game.js"></script>',()=>'<script>window.__duelMedia='+JSON.stringify(embedded)+';\n'+js+'</script>')
   write('dist/last-gpu.html',standalone)
   const mediaFiles=media.map(s=>'media/'+s)
-  zip('docs','dist/last-gpu-web.zip',['game.js','index.html','card.jpg','media/icon.png','.nojekyll',...mediaFiles])
+  fs.copyFileSync('src/manifest.webmanifest','docs/manifest.webmanifest')
+  const precache=['game.js','index.html','manifest.webmanifest','media/icon.png','media/icon-192.png','media/icon-512.png',...mediaFiles]
+  const revision=createHash('sha256')
+  for(const file of precache)revision.update(file).update(fs.readFileSync('docs/'+file))
+  const worker=fs.readFileSync('src/offline.js','utf8')
+    .replace('__STATIC_FILES__',JSON.stringify(precache))
+    .replace('__BUILD_ID__',JSON.stringify(revision.digest('hex').slice(0,16)))
+  write('docs/worker.js',worker)
+  zip('docs','dist/last-gpu-web.zip',['worker.js','card.jpg','.nojekyll',...precache])
   for (const name of ['wechat','douyin']) {
     const dy=name==='douyin'
     const dir='dist/'+name

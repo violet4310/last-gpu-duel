@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "陆军大战海军 · 最后一张显卡",
+  "short_name": "最后一张显卡",
+  "description": "两只企鹅，一张显卡。甩工单还是扔论文？",
+  "lang": "zh-CN",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#092650",
+  "theme_color": "#073654",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "media/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "media/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}

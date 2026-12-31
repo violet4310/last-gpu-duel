@@ -3,6 +3,7 @@ const {Match,HZ,daySeed,random,aim,clamp,MAX,LIMIT} = require('./sim')
 const {pick,SKILL,award,TEAM} = require('./memes')
 const {unpack,getShare} = require('./challenge')
 const comeback=require('../examples/comeback.json')
+const {stickers}=require('./stickers')
 const modes={solo:'抢卡大战',duo:'双人同屏',daily:'今日一战',code:'约战局',ghost:'影子挑战'}
 const defaults = { sound:true,skin:0,hard:false,wins:[0,0],plays:0,best:[0,0],daily:0,dailyTicks:0,chain:0,medals:[] }
 const profile = raw => {
@@ -38,6 +39,8 @@ class Game {
     this.pending=null
     this.focus=null
     this.lastSeed=0
+    this.sticker=0
+    this.albumOrigin='home'
     this.cut=0
     this.notice=''
     this.music=false
@@ -121,6 +124,19 @@ class Game {
         break
       case 'hard': d.hard=!d.hard;this.write();this.say(d.hard?'对手升级了，祝你好运':'已切回普通难度');break
       case 'locker': this.go('locker');break
+      case 'album':
+        this.albumOrigin=this.screen==='end'?'end':'home'
+        if(this.albumOrigin==='end'){
+          const won=m.result.winner===this.endSide
+          this.sticker=this.endSide+(won?0:2)+(m.duels>1?4:0)
+        }
+        this.go('album')
+        break
+      case 'stickerPrev': case 'stickerNext':
+        this.sticker=(this.sticker+(id==='stickerPrev'?-1:1)+stickers.length)%stickers.length
+        break
+      case 'stickerSave': this.host.poster?.(this,msg=>this.say(msg),true);break
+      case 'albumExit': this.go(this.albumOrigin);break
       case 'badges': this.go('badges');break
       case 'gift': this.go('gift');break
       case 'sidebar':
@@ -195,6 +211,10 @@ class Game {
   down(id,x,y) {
     this.host.unlock?.()
     this.focus=null
+    if(this.screen==='album'&&x>=66&&x<=354&&y>=157&&y<=445){
+      this.fingers.set(id,{swipe:true,x,y})
+      return
+    }
     const b=this.boxes.slice().reverse().find(b=>inBox(b,x,y))
     if(b) {this.fingers.set(id,{b}); return}
     if(this.screen!=='play'||this.m.result||y<112||y>760+(this.extra||0))return
@@ -207,7 +227,7 @@ class Game {
   }
   move(id,x,y) {
     const f=this.fingers.get(id)
-    if(!f || f.b) return
+    if(!f || f.b || f.swipe) return
     const a=f.pad ? aim(f.base.x+(x-f.x)*1.7,f.base.y+(y-f.y)*1.65) : aim(x,y)
     this.aims[f.side]=a
     this.keyboard[f.side]=a
@@ -217,6 +237,10 @@ class Game {
     if(!f)return
     this.move(id,x,y)
     this.fingers.delete(id)
+    if(f.swipe) {
+      if(Math.abs(x-f.x)>30&&Math.abs(x-f.x)>Math.abs(y-f.y))this.handle(x>f.x?'stickerPrev':'stickerNext')
+      return
+    }
     if(f.b) { if(inBox(f.b,x,y))this.handle(f.b.id);return }
     const a=this.aims[f.side]
     this.aims[f.side]=null
@@ -239,10 +263,13 @@ class Game {
     if(this.keys.has(k))return
     this.host.unlock?.()
     if(k==='Escape'||(k==='KeyP'&&['pause','play'].includes(this.screen))) {
-      const back={play:'pause',pause:'resume',help:'return',replay:'skip',badges:'locker'}[this.screen]||'home'
+      const back={play:'pause',pause:'resume',help:'return',replay:'skip',badges:'locker',album:'albumExit'}[this.screen]||'home'
       this.handle(back);return
     }
     if(k==='KeyM') {this.handle('sound');return}
+    if(this.screen==='album' && (k==='ArrowLeft'||k==='ArrowRight')){
+      this.handle(k==='ArrowLeft'?'stickerPrev':'stickerNext');return
+    }
     if(this.screen==='code'){
       if(/^Digit\d$/.test(k)||/^Numpad\d$/.test(k)){this.handle('num'+k.slice(-1));return}
       if(k==='Backspace'){this.handle('erase');return}
@@ -254,7 +281,7 @@ class Game {
         const i=this.boxes.findIndex(b=>b.id===this.focus)
         if(this.boxes.length)this.focus=this.boxes[(i+sign+this.boxes.length)%this.boxes.length].id
       } else if(k==='Enter'||k==='Space') {
-        const id=this.focus||({home:'land',end:'again',pause:'resume',select:this.pending?.mode==='ghost'?'ghost':'land',replay:'skip'}[this.screen])
+        const id=this.focus||({home:'land',end:'again',pause:'resume',album:'stickerSave',select:this.pending?.mode==='ghost'?'ghost':'land',replay:'skip'}[this.screen])
         if(id)this.handle(id)
       } else if(this.screen==='home'&&['Digit1','Digit2','Digit3'].includes(k)) this.handle(['land','sea','duo'][Number(k.slice(-1))-1])
       return

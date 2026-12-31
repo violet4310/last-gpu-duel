@@ -13,6 +13,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="media/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="media/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="最后一张显卡">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#091b38;--paper:#fff9e5;--sea:#077abc;--top:env(safe-area-inset-top,0px);--btm:env(safe-area-inset-bottom,0px);font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink)}
@@ -51,6 +55,9 @@ body{display:grid;place-items:center;background:linear-gradient(#079bee,#8decff 
 #copy textarea{width:min(80vw,480px);font:15px monospace;resize:none;height:120px;border-radius:12px;padding:12px;user-select:text}
 button,a{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#ffdb37;color:var(--ink);cursor:pointer;padding:11px 21px;font:800 17px inherit;font-family:inherit;font-weight:800;text-decoration:none;font-size:16px}
 #save button{background:var(--paper)}
+#save>div{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center}
+#save a,#save button{padding:10px clamp(8px,2.6vw,19px);font-size:clamp(14px,3.8vw,16px)}
+#save #imageShare{background:#72edff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #safe{position:absolute;visibility:hidden;inset:var(--top) 0 var(--btm);pointer-events:none}
 </style>
@@ -65,7 +72,7 @@ button,a{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(-
   <div id="loading" role="status"><b>陆军大战海军</b><span>正在给显卡排队…</span><progress value="0" max="5"></progress></div>
   <span id="announce" aria-live="polite" class="sr"></span>
 </main>
-<div id="save" hidden role="dialog" aria-modal="true" aria-label="保存战报"><img alt="本局抢卡战报"><span>可长按图片保存</span><div><a download="最后一张显卡.png">下载战报</a> <button type="button">返回战局</button></div></div>
+<div id="save" hidden role="dialog" aria-modal="true" aria-label="保存图片"><img alt="本局抢卡战报"><span>可长按图片保存</span><div><a download="最后一张显卡.png">下载战报</a> <button id="imageShare" type="button" hidden>分享图片</button> <button id="closeSave" type="button">返回战局</button></div></div>
 <div id="copy" hidden role="dialog" aria-modal="true" aria-label="复制挑战链接"><label for="link">复制这条挑战链接给朋友</label><textarea id="link" readonly></textarea><button type="button">完成</button></div>
 <noscript>请启用 JavaScript 后再开始游戏。</noscript>
 <script src="game.js"></script>

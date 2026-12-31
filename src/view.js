@@ -3,6 +3,7 @@ const {Arena}=require('./arena')
 const {INK,CREAM,WHITE,COLORS,TAU,path}=require('./ink')
 const {TEAM,ROLE,NAME,SKILL,pick}=require('./memes')
 const {modes}=require('./game')
+const {stickers,drawSticker}=require('./stickers')
 const {W,H,HZ,daySeed,clamp}=require('./sim')
 const fmt=n=>n?(n/60).toFixed(1)+' 秒':'待挑战'
 class View extends Arena {
@@ -102,10 +103,11 @@ class View extends Arena {
     if(a.pending?.mode==='ghost'||a.pending?.mode==='code')
       this.button('incoming',311,630+e*.49,184,49+e*.09,'好友约战',2,{icon:'play',size:18})
     else this.button('daily',311,630+e*.49,184,49+e*.09,'今日一战',2,{icon:'calendar',size:18})
-    const items=[['help','help','玩法'],['code','code','约战码'],['locker','cup','战绩'],['sound',a.data.sound?'sound':'mute',a.data.sound?'声音开':'声音关']]
+    const items=[['help','help','玩法'],['code','code','约战码'],['album','smile','表情包'],['locker','cup','战绩'],['sound',a.data.sound?'sound':'mute',a.data.sound?'声音开':'声音关']]
     if(a.host.sideReady)items.splice(2,0,['gift','gift','侧边栏礼'])
     items.forEach(([id,icon,label],i)=>{
-      const x=items.length===5?50+80*i:67+95*i,down=this.hit(id,x,706+e*.73,80,76)
+      const space=400/items.length
+      const x=10+space*(i+.5),down=this.hit(id,x,706+e*.73,space,76)
       this.save(x,693+e*.73+(down?3:0))
       this.circle(0,0,19,'#133f65','#71ccdf',1.6)
       this.icon(icon,0,0,20,WHITE)
@@ -184,6 +186,23 @@ class View extends Arena {
       this.text(more,53,y+50,14,'#3e5370',318,'left',null,0,600)
     })
     this.button('return',210,631,220,48,'知道了',2)
+  }
+  album() {
+    const a=this.a
+    this.pane('企鹅打工表情包',96,580,1)
+    this.rect(65,153,290,296,INK,null,9)
+    this.save(68,156,0,284/300)
+    drawSticker(this,a.sticker)
+    this.end()
+    this.roundButton('stickerPrev',51,300,'back',19,3)
+    this.roundButton('stickerNext',369,300,'next',19,3)
+    for(let i=0;i<stickers.length;i++){
+      const x=210+(i-(stickers.length-1)/2)*20
+      this.circle(x,475,i===a.sticker?6:4,i===a.sticker?'#ffc526':'#b8c6ca',i===a.sticker?INK:null,1.8)
+    }
+    this.text((a.sticker+1)+' / '+stickers.length+'   ·   '+(a.host.keys?'按左右键切换':'左右滑动切换'),210,505,14,'#364d68')
+    this.button('stickerSave',210,560,290,55,'保存这张表情',2,{icon:'save',size:21})
+    this.button('albumExit',210,628,193,43,a.albumOrigin==='end'?'返回战报':'返回首页',3,{size:16})
   }
   gift() {
     const a=this.a,got=a.data.medals.includes('侧门显卡侠')
@@ -292,11 +311,12 @@ class View extends Arena {
     this.button('share',210,573,364,64,'发起好友挑战',2,{size:24,icon:'share',stripes:true})
     this.button('save',116,648,175,51,'保存战报',3,{icon:'save',size:18})
     this.button('again',304,648,175,51,'再来一局',m.mode==='duo'?0:m.side,{icon:'play',size:18})
-    const buttons=[['home','home','首页'],['replay','play','回放']]
+    const buttons=[['home','home','首页'],['replay','play','回放'],['album','smile','表情包']]
     if(!['duo','ghost'].includes(m.mode))buttons.push(['swap','duo','换阵营'])
     buttons.forEach(([id,icon,label],i)=>{
-      const x=210+(i-(buttons.length-1)/2)*118
-      this.hit(id,x,715,110,52)
+      const gap=buttons.length===4?96:118
+      const x=210+(i-(buttons.length-1)/2)*gap
+      this.hit(id,x,715,gap-2,52)
       this.icon(icon,x-23,715,18,WHITE)
       this.text(label,x+13,715,15,WHITE)
     })

@@ -2,6 +2,7 @@
 const {mount}=require('./runtime')
 const {MEDIA}=require('./media')
 const {View}=require('./view')
+const {drawSticker}=require('./stickers')
 const api=IS_DY?tt:wx
 const key='last_gpu.v1'
 const canvas=api.createCanvas()
@@ -48,17 +49,19 @@ function post(info,done) {
   if(!api.shareAppMessage)return alt()
   try{api.shareAppMessage({title:info.title,query:info.query,fail:alt})}catch{alt()}
 }
-function poster(a,done) {
+function poster(a,done,sticker=false) {
   const fail=()=>done('可截屏保存，或检查相册权限后再试')
   try{
     const c=api.createCanvas()
-    c.width=840;c.height=1260
+    c.width=sticker?900:840;c.height=sticker?900:1260
     const g=c.getContext('2d')
-    g.scale(2,2)
-    new View(g,assets,host.font).poster(a)
+    g.scale(sticker?3:2,sticker?3:2)
+    const view=new View(g,assets,host.font)
+    if(sticker)drawSticker(view,a.sticker)
+    else view.poster(a)
     const save=({tempFilePath:filePath})=>{
       if(!filePath||!api.saveImageToPhotosAlbum)return fail()
-      api.saveImageToPhotosAlbum({filePath,success(){done('战报已保存到相册')},fail})
+      api.saveImageToPhotosAlbum({filePath,success(){done((sticker?'表情':'战报')+'已保存到相册')},fail})
     }
     if(c.toTempFilePath)c.toTempFilePath({fileType:'png',success:save,fail})
     else if(c.toTempFilePathSync)save({tempFilePath:c.toTempFilePathSync({fileType:'png'})})

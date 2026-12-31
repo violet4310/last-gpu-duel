@@ -4,6 +4,7 @@ const {View}=require('./view')
 const {MEDIA,SFX}=require('./media')
 const {BASE}=require('./challenge')
 const {pick,NAME,TEAM}=require('./memes')
+const {drawSticker,stickers}=require('./stickers')
 const QR=require('qrcode/lib/core/qrcode')
 const $=s=>document.querySelector(s)
 const canvas=$('#game'), stage=$('#stage'), loading=$('#loading'), save=$('#save'), copy=$('#copy')
@@ -81,31 +82,57 @@ function mixer() {
   track.addEventListener('playing',()=>{if(!active)track.pause()})
   return {music,unlock,sound,hush}
 }
+let imageURL=null,readyFile=null
 function closeLayer(){
   save.hidden=copy.hidden=true
+  if(imageURL){URL.revokeObjectURL(imageURL);imageURL=null}
+  readyFile=null
+  save.querySelector('img').removeAttribute('src')
+  save.querySelector('a').removeAttribute('href')
   canvas.focus({preventScroll:true})
 }
-save.querySelector('button').onclick=copy.querySelector('button').onclick=closeLayer
-function poster(game,notify){
+$('#closeSave').onclick=copy.querySelector('button').onclick=closeLayer
+$('#imageShare').onclick=async()=>{
+  if(!readyFile||!navigator.share)return
+  try{await navigator.share({files:[readyFile]})}
+  catch(e){if(e.name!=='AbortError')save.querySelector('span').textContent='此浏览器不能分享文件，请下载图片保存'}
+}
+function poster(game,notify,sticker=false){
   try{
     const c=document.createElement('canvas')
-    c.width=1260;c.height=1890
+    c.width=sticker?900:1260;c.height=sticker?900:1890
     const ctx=c.getContext('2d')
     ctx.scale(3,3)
-    let qr
-    if(game.m.p[game.endSide].shots>0 && /^https:\/\//.test(game.share().url)) {
-      try{qr=QR.create(game.share().url,{errorCorrectionLevel:'M'}).modules}catch{}
+    const view=new View(ctx,art)
+    if(sticker)drawSticker(view,game.sticker)
+    else {
+      let qr
+      if(game.m.p[game.endSide].shots>0 && /^https:\/\//.test(game.share().url)) {
+        try{qr=QR.create(game.share().url,{errorCorrectionLevel:'M'}).modules}catch{}
+      }
+      view.poster(game,qr)
     }
-    new View(ctx,art).poster(game,qr)
-    const uri=c.toDataURL('image/png')
-    save.querySelector('img').src=uri
-    const link=save.querySelector('a')
-    link.href=uri
-    link.download='最后一张显卡-'+game.m.seed+'.png'
-    save.hidden=false
-    save.querySelector('span').textContent=navigator.maxTouchPoints?'长按图片保存，或点下方下载':'战报已生成，可右键保存或直接下载'
-    save.querySelector('button').focus({preventScroll:true})
-  }catch{notify('当前浏览器限制导出，可截屏保存战报')}
+    const name=sticker?'表情':'战报'
+    const fileName=(sticker?'企鹅-'+stickers[game.sticker][2]:'最后一张显卡-'+game.m.seed)+'.png'
+    c.toBlob(blob=>{
+      if(!blob){notify('未生成图片，请再试一次');return}
+      if(imageURL)URL.revokeObjectURL(imageURL)
+      imageURL=URL.createObjectURL(blob)
+      const image=save.querySelector('img'),link=save.querySelector('a')
+      image.src=imageURL;image.alt=sticker?'企鹅打工表情':'本局抢卡战报'
+      link.href=imageURL;link.download=fileName;link.textContent='下载'+name
+      $('#closeSave').textContent=sticker?'返回相册':'返回战局'
+      save.setAttribute('aria-label','保存'+name)
+      $('#imageShare').hidden=true
+      try{
+        readyFile=new File([blob],fileName,{type:'image/png'})
+        $('#imageShare').hidden=!(navigator.share && navigator.canShare?.({files:[readyFile]}))
+      }catch{readyFile=null}
+      save.hidden=false
+      save.querySelector('span').textContent=navigator.maxTouchPoints?'长按图片保存，或点下方下载':name+'已生成，可右键保存或直接下载'
+      $('#closeSave').focus({preventScroll:true})
+    },'image/png')
+  }catch{notify('当前浏览器限制导出，可截屏保存图片')}
 }
 async function post(info,done) {
   const {title,url}=info
@@ -120,10 +147,15 @@ async function post(info,done) {
     $('#link').select()
   }
 }
-const names={home:'选阵营',play:'对战中',pause:'暂停摸鱼',end:'对局结束',code:'输入约战码',select:'选择阵营',help:'玩法说明',locker:'战绩与换装',badges:'我的称号',replay:'精彩回放'}
+const names={home:'选阵营',play:'对战中',pause:'暂停摸鱼',end:'对局结束',code:'输入约战码',select:'选择阵营',help:'玩法说明',album:'企鹅打工表情包',locker:'战绩与换装',badges:'我的称号',replay:'精彩回放'}
 function after(a) {
   const m=a.m, idx=Math.floor(a.clock/240)
   const state=a.screen+((a.screen==='play'||a.screen==='replay')?m.p.map(p=>p.score).join(''):'')+(a.screen==='home'?idx:'')+(a.screen==='end'?m.seed:'')
+  if(a.screen==='album'){
+    const label=names.album+' '+(a.sticker+1)+' / '+stickers.length+' '+stickers[a.sticker][2]
+    if(previous!==label){$('#announce').textContent=label;previous=label}
+    return
+  }
   if(state===previous)return
   previous=state
   const play=['play','replay','pause'].includes(a.screen), end=a.screen==='end'
@@ -188,6 +220,9 @@ load().then(images=>{
   layout();input()
   loading.hidden=true
   app.start()
+  if(location.protocol==='https:' && !window.__duelMedia && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+  }
 }).catch(error=>{
   loading.querySelector('span').textContent='资源未加载完整，请重新载入'
   loading.querySelector('progress').remove()

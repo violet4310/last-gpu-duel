@@ -165,6 +165,13 @@ class Ink {
       case 'play':this.poly([-6,-9,10,0,-6,9],c,c,2);break
       case 'home':this.poly([-11,-1,0,-10,11,-1,8,-1,8,9,2,9,2,2,-2,2,-2,9,-8,9,-8,-1],c,c,1.8);break
       case 'back':this.line([4,-8,-5,0,4,8],c,3.6);break
+      case 'next':this.line([-4,-8,5,0,-4,8],c,3.6);break
+      case 'smile':
+        this.circle(0,0,10,null,c,2.4)
+        for(const xx of [-4,4])this.circle(xx,-3,1.6,c)
+        g.beginPath();g.arc(0,0,5,Math.PI*.15,Math.PI*.85)
+        this.finish(null,c,2.1)
+        break
       case 'duo':
         for(let i of [-6,6]){this.circle(i,-5,4,c);this.rect(i-5,1,10,8,c,null,4)}
         break
