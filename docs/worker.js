@@ -2,7 +2,7 @@
 // Cache only the static game files in this scope. Challenge inputs stay in
 // the URL so a shared battle never becomes the next player's start page.
 const prefix='last-gpu-duel@'+self.registration.scope+'#'
-const store=prefix+"a25cd00a08e5e040"
+const store=prefix+"b1127443e7125bc6"
 const scope=new URL(self.registration.scope)
 const files=["game.js","index.html","manifest.webmanifest","media/icon.png","media/icon-192.png","media/icon-512.png","media/cover.jpg","media/sea.jpg","media/heroes.png","media/guests.png","media/reactions.png","media/battle.mp3","media/tap.wav","media/launch.wav","media/burst.wav","media/point.wav","media/bonk.wav","media/win.wav","media/over.wav"].map(name=>new URL(name,scope).href)
 const index=new URL('index.html',scope).href

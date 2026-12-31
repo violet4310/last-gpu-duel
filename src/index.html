@@ -51,7 +51,9 @@ body{display:grid;place-items:center;background:linear-gradient(#079bee,#8decff 
  #backdrop,#rays{display:none}
 }
 #save,#copy{position:absolute;inset:0;background:#051631ee;display:flex;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:12px;color:white;font-weight:800;touch-action:auto}
-#save img{max-width:94vw;max-height:77dvh;border-radius:14px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#save,#copy{padding:calc(var(--top) + 10px) 6px calc(var(--btm) + 13px)}
+#save[aria-busy=true] img,#save[aria-busy=true] a{display:none}
+#save img{max-width:94vw;min-height:0;max-height:75vh;max-height:min(77dvh,100dvh - var(--top) - var(--btm) - 125px);object-fit:contain;border-radius:14px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 #copy textarea{width:min(80vw,480px);font:15px monospace;resize:none;height:120px;border-radius:12px;padding:12px;user-select:text}
 button,a{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);background:#ffdb37;color:var(--ink);cursor:pointer;padding:11px 21px;font:800 17px inherit;font-family:inherit;font-weight:800;text-decoration:none;font-size:16px}
 #save button{background:var(--paper)}
@@ -72,7 +74,7 @@ button,a{border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(-
   <div id="loading" role="status"><b>陆军大战海军</b><span>正在给显卡排队…</span><progress value="0" max="5"></progress></div>
   <span id="announce" aria-live="polite" class="sr"></span>
 </main>
-<div id="save" hidden role="dialog" aria-modal="true" aria-label="保存图片"><img alt="本局抢卡战报"><span>可长按图片保存</span><div><a download="最后一张显卡.png">下载战报</a> <button id="imageShare" type="button" hidden>分享图片</button> <button id="closeSave" type="button">返回战局</button></div></div>
+<div id="save" hidden role="dialog" aria-modal="true" aria-label="保存图片"><img alt="本局抢卡战报"><span role="status">可长按图片保存</span><div><a download="最后一张显卡.png">下载战报</a> <button id="imageShare" type="button" hidden>分享图片</button> <button id="closeSave" type="button">返回战局</button></div></div>
 <div id="copy" hidden role="dialog" aria-modal="true" aria-label="复制挑战链接"><label for="link">复制这条挑战链接给朋友</label><textarea id="link" readonly></textarea><button type="button">完成</button></div>
 <noscript>请启用 JavaScript 后再开始游戏。</noscript>
 <script src="game.js"></script>

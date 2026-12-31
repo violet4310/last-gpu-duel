@@ -82,9 +82,12 @@ function mixer() {
   track.addEventListener('playing',()=>{if(!active)track.pause()})
   return {music,unlock,sound,hush}
 }
-let imageURL=null,readyFile=null
+let imageURL=null,readyFile=null,exportId=0
 function closeLayer(){
+  exportId++
   save.hidden=copy.hidden=true
+  stage.inert=false
+  save.removeAttribute('aria-busy')
   if(imageURL){URL.revokeObjectURL(imageURL);imageURL=null}
   readyFile=null
   save.querySelector('img').removeAttribute('src')
@@ -98,7 +101,20 @@ $('#imageShare').onclick=async()=>{
   catch(e){if(e.name!=='AbortError')save.querySelector('span').textContent='此浏览器不能分享文件，请下载图片保存'}
 }
 function poster(game,notify,sticker=false){
+  if(!save.hidden||!copy.hidden)return
+  const job=++exportId
+  const name=sticker?'表情':'战报'
   try{
+    // PNG encoding is asynchronous, especially on low-power devices. Give
+    // immediate feedback and let the user leave without reopening the dialog.
+    $('#closeSave').textContent=sticker?'返回相册':'返回战局'
+    save.setAttribute('aria-label','保存'+name)
+    save.setAttribute('aria-busy','true')
+    save.querySelector('span').textContent='正在生成'+name+'…'
+    $('#imageShare').hidden=true
+    stage.inert=true
+    save.hidden=false
+    $('#closeSave').focus({preventScroll:true})
     const c=document.createElement('canvas')
     c.width=sticker?900:1260;c.height=sticker?900:1890
     const ctx=c.getContext('2d')
@@ -112,27 +128,23 @@ function poster(game,notify,sticker=false){
       }
       view.poster(game,qr)
     }
-    const name=sticker?'表情':'战报'
     const fileName=(sticker?'企鹅-'+stickers[game.sticker][2]:'最后一张显卡-'+game.m.seed)+'.png'
     c.toBlob(blob=>{
-      if(!blob){notify('未生成图片，请再试一次');return}
+      if(job!==exportId)return
+      if(!blob){closeLayer();notify('未生成图片，请再试一次');return}
       if(imageURL)URL.revokeObjectURL(imageURL)
       imageURL=URL.createObjectURL(blob)
       const image=save.querySelector('img'),link=save.querySelector('a')
       image.src=imageURL;image.alt=sticker?'企鹅打工表情':'本局抢卡战报'
       link.href=imageURL;link.download=fileName;link.textContent='下载'+name
-      $('#closeSave').textContent=sticker?'返回相册':'返回战局'
-      save.setAttribute('aria-label','保存'+name)
-      $('#imageShare').hidden=true
       try{
         readyFile=new File([blob],fileName,{type:'image/png'})
         $('#imageShare').hidden=!(navigator.share && navigator.canShare?.({files:[readyFile]}))
       }catch{readyFile=null}
-      save.hidden=false
       save.querySelector('span').textContent=navigator.maxTouchPoints?'长按图片保存，或点下方下载':name+'已生成，可右键保存或直接下载'
-      $('#closeSave').focus({preventScroll:true})
+      save.removeAttribute('aria-busy')
     },'image/png')
-  }catch{notify('当前浏览器限制导出，可截屏保存图片')}
+  }catch{closeLayer();notify('当前浏览器限制导出，可截屏保存图片')}
 }
 async function post(info,done) {
   const {title,url}=info
@@ -143,6 +155,7 @@ async function post(info,done) {
   try{await navigator.clipboard.writeText(title+'\n'+url);done('挑战链接已复制，发给朋友来应战！')}
   catch{
     $('#link').value=url
+    stage.inert=true
     copy.hidden=false
     $('#link').select()
   }
@@ -196,7 +209,7 @@ function input(){
     if(!/^(Space|Enter|Digit\d|Numpad\d|Key[AWSDPM]|Arrow\w+|Escape|Tab|Backspace)$/.test(e.code))return
     e.preventDefault()
     if(e.repeat)return
-    app.game.keyDown(e.code)
+    app.game.keyDown(e.code,e.shiftKey)
     app.paint()
   })
   window.addEventListener('keyup',e=>app.game.keyUp(e.code))

@@ -37,6 +37,7 @@ class Game {
     this.opts={}
     this.entry=''
     this.pending=null
+    this.invite=null
     this.focus=null
     this.lastSeed=0
     this.sticker=0
@@ -49,9 +50,17 @@ class Game {
   recv(str) {
     const data=unpack(str)
     if (!data) return
-    this.pending=data
-    if(this.screen==='home') this.go('select')
+    // Keep a warm-start invite separate from the daily or friend match that
+    // is being selected or played. A newer valid invitation replaces it.
+    this.invite=data
+    if(this.screen==='home') this.openInvite()
     else this.say('已收到约战，回首页查看')
+  }
+  openInvite() {
+    if(!this.invite)return
+    this.pending=this.invite
+    this.invite=null
+    this.go('select')
   }
   now() { return this.host.now ? this.host.now() : Date.now() }
   write() { this.host.write?.(this.data) }
@@ -114,7 +123,7 @@ class Game {
         this.pending={seed:comeback.seed,side:1,mode:'ghost',ghost:comeback.commands,featured:true}
         this.go('select')
         break
-      case 'incoming': if(this.pending) this.go('select');break
+      case 'incoming': this.openInvite();break
       case 'code': this.entry='';this.go('code');break
       case 'erase': this.entry=this.entry.slice(0,-1);break
       case 'join':
@@ -259,7 +268,7 @@ class Game {
       else this.banter(side,'装填中…',20)
     }
   }
-  keyDown(k) {
+  keyDown(k,reverse=false) {
     if(this.keys.has(k))return
     this.host.unlock?.()
     if(k==='Escape'||(k==='KeyP'&&['pause','play'].includes(this.screen))) {
@@ -271,15 +280,16 @@ class Game {
       this.handle(k==='ArrowLeft'?'stickerPrev':'stickerNext');return
     }
     if(this.screen==='code'){
-      if(/^Digit\d$/.test(k)||/^Numpad\d$/.test(k)){this.handle('num'+k.slice(-1));return}
-      if(k==='Backspace'){this.handle('erase');return}
-      if(k==='Enter'){this.handle('join');return}
+      if(/^Digit\d$/.test(k)||/^Numpad\d$/.test(k)){this.focus=null;this.handle('num'+k.slice(-1));return}
+      if(k==='Backspace'){this.focus=null;this.handle('erase');return}
+      if(k==='Enter'&&!this.focus){this.handle('join');return}
     }
     if(this.screen!=='play') {
       if(k==='Tab'||k.startsWith('Arrow')) {
-        const sign=(k==='ArrowLeft'||k==='ArrowUp')?-1:1
+        const sign=(k==='ArrowLeft'||k==='ArrowUp'||(k==='Tab'&&reverse))?-1:1
         const i=this.boxes.findIndex(b=>b.id===this.focus)
-        if(this.boxes.length)this.focus=this.boxes[(i+sign+this.boxes.length)%this.boxes.length].id
+        const from=i<0&&sign<0?0:i
+        if(this.boxes.length)this.focus=this.boxes[(from+sign+this.boxes.length)%this.boxes.length].id
       } else if(k==='Enter'||k==='Space') {
         const id=this.focus||({home:'land',end:'again',pause:'resume',album:'stickerSave',select:this.pending?.mode==='ghost'?'ghost':'land',replay:'skip'}[this.screen])
         if(id)this.handle(id)

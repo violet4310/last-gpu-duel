@@ -93,6 +93,18 @@ for(const system of ['wechat','douyin'])test(system+' bundled entry, touches and
   listeners.show({query:{d:'556677'}})
   frames(4,36)
   assert.ok(texts.some(s=>s.includes('556677')))
+  tap(128,471)
+  listeners.hide()
+  listeners.show({query:{d:'672349'}})
+  texts.length=0
+  tap(210,530)
+  assert.ok(texts.includes('好友约战'))
+  texts.length=0
+  tap(311,630)
+  assert.ok(texts.some(s=>s.includes('672349')))
+  texts.length=0
+  tap(210,574)
+  assert.ok(texts.includes('今日一战'))
   assert.equal(messages.length,0)
 })
 

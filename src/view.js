@@ -100,7 +100,7 @@ class View extends Arena {
     this.button('land',109,551+e*.25,184,75+e*.11,'加入陆军',0,{sub:'甩工单  ·  保上线',angle:-.028,size:26,stripes:true})
     this.button('sea',311,551+e*.25,184,75+e*.11,'加入海军',1,{sub:'扔论文  ·  炼大模型',angle:.028,size:26,stripes:true})
     this.button('duo',109,630+e*.49,184,49+e*.09,'双人同屏',3,{icon:'duo',size:18})
-    if(a.pending?.mode==='ghost'||a.pending?.mode==='code')
+    if(a.invite)
       this.button('incoming',311,630+e*.49,184,49+e*.09,'好友约战',2,{icon:'play',size:18})
     else this.button('daily',311,630+e*.49,184,49+e*.09,'今日一战',2,{icon:'calendar',size:18})
     const items=[['help','help','玩法'],['code','code','约战码'],['album','smile','表情包'],['locker','cup','战绩'],['sound',a.data.sound?'sound':'mute',a.data.sound?'声音开':'声音关']]
