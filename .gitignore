@@ -1,0 +1,14 @@
+node_modules/
+work/
+dist/
+.env*
+*.pem
+*.key
+*.dat
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+project.private.config.json
